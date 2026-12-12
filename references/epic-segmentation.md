@@ -37,8 +37,8 @@ Delivery order = topological order of deps, then priority. P0 chain first. Paral
 ## Cross-Cutting Concerns
 Auth, logging, core setup = not epics by default. Flag as prerequisites in plan.md; reference from the first epic that needs them (`deps: [prereq:<name>]`). Promote to an epic only if the user confirms it is substantial.
 
-## Epic count and depth
-light 1-4, standard soft cap ~8, deep uncapped (adaptive-depth.md). Over the cap -> propose raising depth or splitting the plan into two plans.
+## Epic count and size
+Soft cap comes from plan size (sizing.md): small 3, medium 6, large 10. Over the cap -> propose raising size or splitting the plan (sizing.md, Split). Depth does not change the cap.
 
 ## Awareness Across Phases
 Segmentation decisions stay visible in: plan.md (flowchart + table), every epic file, state.md, and the handoff records. `update` reflects reality back (split/merge/drop) — never let one document drift from another.

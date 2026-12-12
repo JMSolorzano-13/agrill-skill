@@ -1,5 +1,14 @@
 # DEV_LOG
 
+## [2026-12-11] - agrill-skill 0.2.0: plan sizing before Discovery
+Changes:
+- New phase SIZING (references/sizing.md): always runs after the first exchange, min 1 turn, max 2; 6 signals (breadth, actors, integrations, data_risk, surfaces, unknowns) -> small|medium|large|xlarge
+- Volume now scales with size, rigor with depth: Discovery rounds and epic cap come from a size x depth table; replaces fixed per-depth round/epic caps
+- Floor: scope in/out, audience, constraints, success explicit; min Discovery rounds small 1, medium/large 2; caps are soft (light/standard ask close|extend, deep notices and continues)
+- xlarge (or large + >8 epics) -> split proposal into 2+ plans with `group`, `order`, `siblings`; siblings wait in phase `queued`; poc/mvp + large -> challenge once
+- state.md, index.md, plan.md, handoff plan record gain size/group/order/siblings; versioning defaults for pre-0.2.0 plans
+Validation: grep consistency (no stale 1-2 round / ~4 round / epic-cap-by-depth text; versions 0.2.0 everywhere). Not validated: live interview with sizing turn.
+
 ## [2026-12-11] - Create agrill-skill 0.1.0 (adaptive grill-skill)
 Changes:
 - New skill from grill-skill core: 11 rules, dual persona, single agent, live glossary/ADR, draft|closed

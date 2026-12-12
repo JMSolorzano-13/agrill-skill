@@ -26,26 +26,28 @@
 ## `index.md`
 ```markdown
 # .grill/ — Plan Index
-version: 0.1.0
+version: 0.2.0
 
-| slug | title | status | entry_type | impact | depth | handoff | created | last_updated |
-|------|-------|--------|------------|--------|-------|---------|---------|--------------|
-| garage-inventory | Garage inventory app | draft | phrase | mvp | light | none | 2026-12-11 | 2026-12-11 |
+| slug | title | status | entry_type | impact | depth | size | group | handoff | created | last_updated |
+|------|-------|--------|------------|--------|-------|------|-------|---------|---------|--------------|
+| garage-inventory | Garage inventory app | draft | phrase | mvp | light | small | none | none | 2026-12-11 | 2026-12-11 |
 ```
 - `version:` = skill_version that last wrote the file (versioning.md)
 - `status`: draft | closed (nothing else)
 - `entry_type`: phrase | document | codebase | mixed
 - `impact`: poc | mvp | client-small | client-large | prod | strategic | unset
 - `depth`: light | standard | deep
+- `size`: small | medium | large | xlarge | unset (sizing.md)
+- `group`: slug shared by plans born from one split, else `none`
 - `handoff`: none | partial | full (epic-level: pending | handed)
-Created header-only the first time `.grill/` is created. Row appended on `new`; updated on every change of status/impact/depth/handoff/last_updated.
+Created header-only the first time `.grill/` is created. Row appended on `new`; updated on every change of status/impact/depth/size/handoff/last_updated.
 
 ## `plans/<plan-slug>/`
-- `plan.md`: vision, objective/result, impact+depth, scope, audience, constraints, prerequisites, delivery-order flowchart, epics table, handoff block, reconciliation notes. Template: templates/plan.md
+- `plan.md`: vision, objective/result, impact+depth+size, scope, audience, constraints, prerequisites, delivery-order flowchart, epics table, handoff block, reconciliation notes. Template: templates/plan.md
 - `epics/epic-NNN-<name>.md`: one per epic; NNN zero-padded, sequential per plan. Template: templates/epic.md
 - `glossary.md`: chronological, one line per term.
 - `decisions/ADR-NNN-<slug>.md`: one per one-way decision; NNN sequential per plan.
-- `state.md`: phase, depth, impact, caution, handoff, last question, pending, epic in progress. Makes `resume` work without chat history.
+- `state.md`: phase, depth, impact, caution, size, budget, rounds used, group/order/siblings, handoff, last question, pending, epic in progress. Makes `resume` work without chat history.
 - `handoff.md`: record blocks for later replay (handoff.md reference). Rewritten whole on each handoff run (idempotent).
 - `sources/`: copies/notes of inputs.
 

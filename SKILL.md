@@ -7,12 +7,13 @@ description: >
   épicas, or wants to turn a short idea, existing document(s), or an existing
   codebase into a master plan divided into epics (idea -> plan) before using
   asdd-skill. Interview depth adapts to impact (poc|mvp|client-small|
-  client-large|prod|strategic). Can hand epics, glossary and ADRs to asdd-skill
+  client-large|prod|strategic) and its volume to plan size; very large ideas are
+  split into several plans. Can hand epics, glossary and ADRs to asdd-skill
   via alucidmem records (/agrill-skill handoff). Standalone: works without
   asdd-skill and without alucidmem. Never writes code or specs. Trigger also on
   "tengo una idea para un proyecto", "quiero planear esto antes de construir",
   "planear una nueva feature".
-skill_version: 0.1.0
+skill_version: 0.2.0
 ---
 
 # agrill-skill — Adaptive Planning Interview
@@ -26,6 +27,7 @@ One project holds many independent plans. `.grill/` = container.
 |-----------|------|
 | Filesystem = Memory | `.grill/` is the source of truth, per plan |
 | Adaptive Depth | First exchange asks objective+result AND impact; depth = light|standard|deep (references/adaptive-depth.md) |
+| Size Before Scope | SIZING phase before Discovery estimates plan size (small, medium, large, xlarge), sets the interview budget, and proposes splitting an xlarge plan into 2+ plans (references/sizing.md) |
 | Persistence Over Neatness | "No gap" is defined per depth; never leave a gap that depth forbids |
 | Inspect, Don't Ask | Read docs/code/`.alucidmem/` first; ask only what reading cannot answer |
 | No Assumptions | Ambiguity -> targeted question with recommendation; never an invented answer |
@@ -38,7 +40,7 @@ One project holds many independent plans. `.grill/` = container.
 | Language & Format | Talk in the user's language; saved files English; `plan.md` = human's language, STE100 prose; the rest = AI shorthand |
 
 ## Router
-On every invocation: ensure `.grill/index.md` exists (create from `references/templates/index.md` with `version: 0.1.0`); compare its `version:` with `skill_version` (behind -> ONE passive notice line, see `references/versioning.md`).
+On every invocation: ensure `.grill/index.md` exists (create from `references/templates/index.md` with `version: 0.2.0`); compare its `version:` with `skill_version` (behind -> ONE passive notice line, see `references/versioning.md`).
 ```
 /agrill-skill new "<idea>"                        -> NEW PLAN (references/entry-points.md)
 /agrill-skill resume <plan-slug>                  -> read state.md, continue at the exact spot
@@ -60,27 +62,41 @@ Plan status: `draft` | `closed` only. Behavior of every command lives in `refere
 [1 ENTRY]        detect A/B/C; read all sources; FIRST EXCHANGE (one line):
                  objective + expected result + impact (poc|mvp|client-small|client-large|prod|strategic) [+ caution low|normal|high]
                  -> depth derived: light | standard | deep
-[2 DISCOVERY]    1-2 questions/turn, recommendation-first, inspect first; glossary + ADR live
-                 stop rule = "no gap" for the depth
-[3 SEGMENTATION] propose epics (partial functional deliveries) + impact, size_hint, priority, deps, touches, eval, budget_hint
+[2 SIZING]       min 1 turn, always: 6 signals -> size small|medium|large|xlarge, est_epics, interview budget (rounds, epic cap, ~turns)
+                 xlarge (or large + >8 epics) -> propose split into 2+ plans; GATE: confirm budget or split
+[3 DISCOVERY]    1-2 questions/turn, recommendation-first, inspect first; glossary + ADR live
+                 stop rule = "no gap" for the depth; volume cap = size budget; floor = scope in/out, audience, constraints, success explicit
+[4 SEGMENTATION] propose epics (partial functional deliveries) + impact, size_hint, priority, deps, touches, eval, budget_hint
                  coverage self-check; USER REVIEW GATE
-[4 EPIC DETAIL]  per epic: Architect pass + PM pass (both full); open-qs capped by depth; never answered here
-[5 CLOSE-OUT]    plan.md (flowchart + epics table + asdd handoff block); stays draft; OFFER HANDOFF
+[5 EPIC DETAIL]  per epic: Architect pass + PM pass (both full); open-qs capped by depth; never answered here
+[6 CLOSE-OUT]    plan.md (flowchart + epics table + asdd handoff block); stays draft; OFFER HANDOFF
 ```
 
-## Adaptive Depth (summary; table in references/adaptive-depth.md)
-| impact | depth | discovery | epics | open-qs/lens | "no gap" |
-|--------|-------|-----------|-------|--------------|----------|
-| poc, mvp | light | ~1-2 rounds | 1-4 | 3 | none blocking the first epic or touching security/data |
-| client-small | standard | soft ~4 rounds | soft ~8 | 5 | none affecting any epic's scope/security/data/integrations |
-| prod, client-large, strategic | deep | uncapped | uncapped | uncapped | none at all |
+## Adaptive Depth (rigor; table in references/adaptive-depth.md)
+| impact | depth | open-qs/lens | "no gap" |
+|--------|-------|--------------|----------|
+| poc, mvp | light | 3 | none blocking the first epic or touching security/data |
+| client-small | standard | 5 | none affecting any epic's scope/security/data/integrations |
+| prod, client-large, strategic | deep | uncapped | none at all |
 - caution=high raises depth one level. Depth only goes up; lowering needs explicit user confirmation.
+
+## Plan Size (volume; details in references/sizing.md)
+Score 6 signals 0-2 (breadth, actors, integrations, data_risk, surfaces, unknowns): 0-3 small, 4-6 medium, 7-9 large, 10-12 xlarge.
+| size | Discovery rounds light/standard/deep (soft) | epics (soft) |
+|------|---------------------------------------------|--------------|
+| small | 2 / 3 / 4 | 3 |
+| medium | 3 / 5 / 7 | 6 |
+| large | 4 / 7 / 10 | 10 |
+| xlarge | split into 2+ plans first | - |
+- Floor, always: SIZING turn; scope in/out, audience, constraints, success explicit; min Discovery rounds small 1, medium/large 2.
+- At the cap: light/standard ask "close or extend?"; deep notices and continues. Size only rises; lowering needs explicit confirmation.
+- poc/mvp with large+ size: challenge once, recommend cutting to the first deliverable.
 - Shortcut: user says "accept all recommendations for this round" -> accepted as answers, logged as decisions (security/data items re-confirmed).
 
 ## Filesystem
 ```
 .grill/
-├── index.md                    # version header + catalog (slug,title,status,entry_type,impact,depth,handoff,created,last_updated)
+├── index.md                    # version header + catalog (slug,title,status,entry_type,impact,depth,size,group,handoff,created,last_updated)
 └── plans/<plan-slug>/
     ├── plan.md                 # HUMAN — language of the interview, STE100
     ├── epics/epic-NNN-<name>.md
@@ -107,7 +123,8 @@ Reconcile against `.alucidmem/` (`alucidmem epics|search|get`) and, read-only, l
 ## References
 - `references/prompts/interviewer.agent` — the single agent, all commands
 - `references/methodology.md` — the 11 rules
-- `references/adaptive-depth.md` — impact, depth table, caps, shortcut, raise-only
+- `references/adaptive-depth.md` — impact, depth table, shortcut, raise-only
+- `references/sizing.md` — plan size, interview budget, floor, split into plans
 - `references/entry-points.md` — phrase / document / codebase
 - `references/epic-segmentation.md` — heuristic + impact/size/deps/touches/budget
 - `references/handoff.md` — record format, fallback file, replay, example

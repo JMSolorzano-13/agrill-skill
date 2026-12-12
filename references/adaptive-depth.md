@@ -1,6 +1,6 @@
 # Adaptive Depth
 
-Interview rigor scales with the value of what is being planned. Core rules (methodology.md) never change; caps and the meaning of "no gap" do.
+Interview rigor scales with the value of what is being planned. Core rules (methodology.md) never change; the meaning of "no gap" and the open-q caps do. Volume (Discovery rounds, epic cap) scales with plan SIZE, not depth: see sizing.md.
 
 ## Impact (asked in the first exchange, always)
 Canonical values (English, even when the question is in another language):
@@ -21,8 +21,9 @@ impact unknown ("no sé") -> recommend one with reason, ask again once; still un
 ## Table
 | aspect | light | standard | deep |
 |--------|-------|----------|------|
-| Discovery | capped ~1-2 rounds after the first exchange | until scope/audience/constraints/success explicit; soft cap ~4 rounds, then ask "close discovery?" | uncapped |
-| Epics | 1-4 (more -> propose raising depth or splitting the plan) | soft cap ~8, above -> confirm | uncapped |
+| Discovery rounds (soft cap) | from sizing.md (size x depth), e.g. medium = 3 | from sizing.md, medium = 5 | from sizing.md, medium = 7; notice at cap, continue until no gap |
+| Epics (soft cap) | from sizing.md (small 3, medium 6, large 10) | same | same; above the cap -> raise size or split |
+| Sizing turn (before Discovery) | always, min 1 turn | always | always |
 | Epic detail | both lenses, full pass | both lenses, full pass | both lenses, full pass |
 | Open-qs per lens per epic | max 3 | max 5 | uncapped (surface max 5 per round) |
 | "No gap" means | no gap that blocks the first epic or touches security/data | no gap affecting any epic's scope, security, data, integrations | no gap at all |
@@ -42,7 +43,7 @@ A round = one interviewer turn (<=2 questions, or one segmentation proposal, or 
 - Zero code, zero deep specs
 
 ## Raise-only rule
-- Impact/depth can only go up later. Raise triggers: user states higher impact; evidence of security/data/money/multi-user/regulated/contract risk; epic count over the light cap; user sets caution=high.
+- Impact/depth can only go up later. Raise triggers: user states higher impact; evidence of security/data/money/multi-user/regulated/contract risk; epic count over the size cap; user sets caution=high.
 - Raise = interviewer states it in one line with the reason and applies it immediately; user may object.
 - Lower = only on explicit user confirmation ("bajemos a mvp"). Log as a decision. Never lower silently.
 - Per-epic impact: default = plan impact; an epic may be higher (never lower than plan without confirmation). Epic detail depth = depth(max(plan impact, epic impact)).
@@ -57,11 +58,12 @@ User says it in any language ("acepto todas las recomendaciones de esta ronda").
 
 ## Light interview shape (reference)
 1. First exchange (objective + impact [+ caution])
-2. 1-2 Discovery rounds (scope, audience, constraints, success)
-3. Segmentation 1-4 epics, gate
-4. Per epic: both lenses, max 3 open-qs each, plus the required fields
-5. Close-out, offer handoff
-Deep: same shape, no caps.
+2. SIZING (1-2 turns): size, est_epics, interview budget, split proposal if xlarge (sizing.md)
+3. Discovery within the size budget (scope, audience, constraints, success)
+4. Segmentation within the epic cap, gate
+5. Per epic: both lenses, max 3 open-qs each, plus the required fields
+6. Close-out, offer handoff
+Deep: same shape, same sizing, "no gap at all" instead of caps.
 
 ## Missing impact in old plans
 Plans written without impact -> treat as standard depth; ask impact at next resume. See versioning.md.

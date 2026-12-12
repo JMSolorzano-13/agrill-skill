@@ -36,6 +36,10 @@ title: <title>
 vision: <1-2 lines>
 impact: <poc|mvp|client-small|client-large|prod|strategic|unset>
 depth: <light|standard|deep>
+size: <small|medium|large|xlarge|unset>
+group: <group-slug|none>   # present when the idea was split into plans
+order: <N|none>
+siblings: [<plan-slug>, ...]
 epic_order: [<epic-slug>, ...]   # delivery order
 prerequisites: [<name>, ...]
 epics: <n handed this run>/<n total>
@@ -132,7 +136,7 @@ After a manual replay, set `handoff: handed` in the replayed epic files by hand 
 ## Full example
 Plan `garage-inventory`, light depth, 2 epics, 1 term, 1 ADR. Below is the MODE file output (`handoff.md`). MODE records saves the same blocks with the CLI.
 ```
-# handoff garage-inventory 2026-12-11 skill_version=0.1.0
+# handoff garage-inventory 2026-12-11 skill_version=0.2.0
 --- save type=glossary topic=term/work-order owner=agrill scope=project ---
 plan: garage-inventory
 work-order: one repair job for one vehicle; has parts used and labor lines (source: discovery q2)
@@ -191,10 +195,14 @@ title: Garage inventory app
 vision: single-device app so a mechanic tracks parts stock in the workshop
 impact: mvp
 depth: light
+size: small
+group: none
+order: none
+siblings: []
 epic_order: [garage-inventory-001-stock-view, garage-inventory-002-low-stock-alerts]
 prerequisites: [base-setup]
 epics: 2/2
-skill_version: 0.1.0
+skill_version: 0.2.0
 ```
 The same save in MODE records, for the first epic:
 ```bash

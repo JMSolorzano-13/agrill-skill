@@ -1,6 +1,6 @@
 # agrill-skill — Adaptive Grill Me
 
-agrill-skill turns an idea into a master plan. It asks you questions until the plan has no gaps that matter. The depth of the interview depends on how much the work is worth.
+agrill-skill turns an idea into a master plan. It asks you questions until the plan has no gaps that matter. The depth of the interview depends on how much the work is worth. The length depends on the size of the idea: a big idea is split into several plans.
 
 It works as a Principal Solutions Architect and a Senior Product Manager at the same time. It writes no code. It writes no deep specs. It works alone, or it hands its result to [asdd-skill](https://github.com/JMSolorzano-13/asdd-skill) through [alucidmem](https://github.com/JMSolorzano-13/alucidmem).
 
@@ -10,7 +10,7 @@ It works as a Principal Solutions Architect and a Senior Product Manager at the 
 2. [Why it exists](#why-it-exists)
 3. [Install](#install)
 4. [Concepts](#concepts)
-5. [Depth table](#depth-table)
+5. [Depth table](#depth-table) and [plan size](#plan-size-and-interview-budget)
 6. [Command reference](#command-reference)
 7. [Filesystem layout](#filesystem-layout)
 8. [The interview cycle](#the-interview-cycle)
@@ -117,7 +117,10 @@ Install [alucidmem](https://github.com/JMSolorzano-13/alucidmem) when you want t
 | Epic | One slice of value. It has a goal, a scope, an impact, a size hint, and a priority. It also lists dependencies, touched areas, and a check. |
 | Impact | The value of what you plan. One of `poc`, `mvp`, `client-small`, `client-large`, `prod`, `strategic`. The skill asks for it in the first exchange. |
 | Caution | An optional feeling: `low`, `normal`, or `high`. High caution raises the depth by one level. |
-| Depth | How deep the interview goes. One of `light`, `standard`, `deep`. The skill derives it from the impact. |
+| Depth | How rigorous the interview is. One of `light`, `standard`, `deep`. The skill derives it from the impact. |
+| Size | How big the plan is. One of `small`, `medium`, `large`, `xlarge`. The skill estimates it in a sizing step before the scoping questions. Size sets how many rounds the interview takes. |
+| Interview budget | The soft cap on discovery rounds and epics, from size and depth. The skill shows it to you before it starts. |
+| Split | When an idea is too big for one plan, the skill proposes two or more plans, each with its own interview. |
 | Open question | A question that the interview does not answer. It is work for the next skill. Every epic lists its open questions. |
 | Glossary and ADR | A glossary entry fixes the meaning of a term. An ADR records a decision that is hard to reverse. Both are written when they resolve. |
 | Handoff | The step that saves epics, terms, and decisions for asdd-skill. Each epic has `handoff: pending` or `handoff: handed`. |
@@ -142,12 +145,54 @@ The question is in your language. The values stay in English.
 | Aspect | light | standard | deep |
 |--------|-------|----------|------|
 | Impact values | `poc`, `mvp` | `client-small` | `prod`, `client-large`, `strategic` |
-| Discovery | About 1 to 2 rounds | Until scope, audience, constraints, and success are clear. Soft cap of about 4 rounds. | No cap |
-| Epics | 1 to 4 | Soft cap of about 8 | No cap |
+| Discovery rounds and epic cap | Set by the plan size (see the next section) | Set by the plan size | Set by the plan size; at the cap the skill tells you and continues until no gap remains |
 | Epic detail | Both lenses, full pass | Both lenses, full pass | Both lenses, full pass |
 | Open questions per lens | At most 3 | At most 5 | No cap |
 | "No gaps" means | No gap blocks the first epic. No gap touches security or data. | No gap affects the scope, security, data, or integrations of any epic. | No gap at all. |
 | Gaps that may remain | They become open questions on the epic. | They become open questions on the epic. | None. |
+
+Depth sets how strict the interview is. Size sets how long it is. The two are independent: a `mvp` can be large, and a `prod` can be small.
+
+## Plan size and interview budget
+
+Right after the first exchange, the skill runs a sizing step. It always runs, at every depth. It takes one turn, sometimes two. It happens before the scoping questions, so you know the cost of the interview before you start.
+
+The skill asks about counts, not details: how many distinct capabilities, how many kinds of users, which external systems, which platforms, and whether there is personal, money, or regulated data. It reads documents and code first, so it asks only what it cannot read.
+
+It scores six signals from 0 to 2: breadth, actors, integrations, data risk, surfaces, and unknowns.
+
+| Score | Size |
+|-------|------|
+| 0 to 3 | `small` |
+| 4 to 6 | `medium` |
+| 7 to 9 | `large` |
+| 10 to 12 | `xlarge` |
+
+| Size | Discovery rounds (light / standard / deep) | Epics (soft cap) |
+|------|--------------------------------------------|------------------|
+| `small` | 2 / 3 / 4 | 3 |
+| `medium` | 3 / 5 / 7 | 6 |
+| `large` | 4 / 7 / 10 | 10 |
+| `xlarge` | Split into 2 or more plans first | - |
+
+The skill shows one block: the size, the score, the estimated epics, the budget, and about how many turns the interview takes. You confirm or adjust it.
+
+Rules for the budget:
+
+- The minimum never changes. The sizing turn always runs. Discovery does not end before scope in and out, audience, constraints, and success are explicit. Discovery has at least 1 round for `small` and 2 for `medium` and `large`.
+- The caps are soft. At the cap, `light` and `standard` ask you: close discovery or extend? `deep` tells you and continues. The skill never closes with a gap that the depth forbids.
+- Size can go up during the interview, with a one-line reason. It never goes down unless you confirm.
+- A `poc` or `mvp` with `large` size gets one challenge: the skill recommends cutting to the first deliverable and moving the rest to a later plan. You decide.
+
+### When the idea is too big: split
+
+An `xlarge` idea, or a `large` idea with more than 8 epics, gets a split proposal. The skill does not interview a plan that is too big.
+
+- It proposes two or more plans in one turn. Each has a title, a scope, a boundary against the other plans, a size, and an order. Plan 1 must be useful on its own.
+- It checks that everything you confirmed lands in exactly one plan, or is out of scope.
+- You approve or adjust. If you reject the split, the plan continues as one `xlarge` plan with at least `standard` depth. The skill logs the risk.
+- After approval, every plan gets its folder and index row, with a shared `group`. The skill interviews plan 1 now. The other plans wait in the phase `queued`. When you resume one, it re-checks the size first.
+- Each plan hands off on its own. The plan record carries `group`, `order`, and `siblings`.
 
 Rules for depth:
 
@@ -206,11 +251,11 @@ The index looks like this:
 
 ```markdown
 # .grill/ — Plan Index
-version: 0.1.0
+version: 0.2.0
 
-| slug | title | status | entry_type | impact | depth | handoff | created | last_updated |
-|------|-------|--------|------------|--------|-------|---------|---------|--------------|
-| garage-inventory | Garage inventory app | draft | phrase | mvp | light | none | 2026-12-11 | 2026-12-11 |
+| slug | title | status | entry_type | impact | depth | size | group | handoff | created | last_updated |
+|------|-------|--------|------------|--------|-------|------|-------|---------|---------|--------------|
+| garage-inventory | Garage inventory app | draft | phrase | mvp | light | small | none | none | 2026-12-11 | 2026-12-11 |
 ```
 
 ### Language rules
@@ -266,9 +311,13 @@ flowchart TD
   C -->|poc, mvp| L[light]
   C -->|client-small| S[standard]
   C -->|prod, client-large, strategic| D[deep]
-  L --> E[Discovery: 1-2 questions per turn]
-  S --> E
-  D --> E
+  L --> Z[Sizing: size and interview budget]
+  S --> Z
+  D --> Z
+  Z --> X{xlarge?}
+  X -->|yes, you approve| SP[Split into 2 or more plans, interview plan 1]
+  SP --> E
+  X -->|no| E[Discovery within the budget: 1-2 questions per turn]
   E --> F[Segmentation: propose epics]
   F --> G{You approve the list?}
   G -->|adjust| F
@@ -285,10 +334,11 @@ flowchart TD
 The phases:
 
 1. **Entry.** The skill reads every source first. Then it asks one line: the objective, the expected result, and the impact.
-2. **Discovery.** It asks one or two questions per turn. Each question has a recommendation. It writes terms and decisions as they resolve.
-3. **Segmentation.** It proposes epics as partial functional deliveries. It checks that the epics cover everything you confirmed. You approve or adjust.
-4. **Epic detail.** For each epic, it makes a full Architect pass and a full PM pass. It lists open questions. It does not answer them.
-5. **Close-out.** It writes `plan.md`. The plan stays `draft`. It offers the handoff.
+2. **Sizing.** It estimates the size of the plan from six signals. It shows the interview budget. If the idea is too big, it proposes a split into plans. You confirm.
+3. **Discovery.** It asks one or two questions per turn, within the budget. Each question has a recommendation. It writes terms and decisions as they resolve.
+4. **Segmentation.** It proposes epics as partial functional deliveries. It checks that the epics cover everything you confirmed. You approve or adjust.
+5. **Epic detail.** For each epic, it makes a full Architect pass and a full PM pass. It lists open questions. It does not answer them.
+6. **Close-out.** It writes `plan.md`. The plan stays `draft`. It offers the handoff.
 
 Every question has the same shape:
 
@@ -328,14 +378,33 @@ You answer:
 mvp, normal. Es solo para mi taller.
 ```
 
-The skill sets the depth and goes on:
+The skill sets the depth. Then it sizes the plan before any scoping question. It asks about counts:
 
 ```
 Profundidad: light (mvp). Plan: garage-inventory.
+P1: ¿Cuántas cosas distintas debe poder hacer la app y cuántos tipos de usuario hay?
+    Recomendación: 3 cosas (registrar refacciones, ver stock, avisar stock bajo) y 1 usuario — dijiste "es solo para mi taller".
+P2: ¿Hay sistemas externos, más de una plataforma, o datos personales o de dinero?
+    Recomendación: ninguno de los tres — es una herramienta interna.
+Fase: dimensionamiento. Profundidad: light. Siguiente: presupuesto de entrevista.
+```
+
+You answer: "Sí a las dos". The skill shows the budget and waits for you:
+
+```
+Tamaño: small (puntaje 2 de 12: breadth 1, actors 0, integrations 0, data_risk 0, surfaces 0, unknowns 1).
+Épicas estimadas: 2-3.
+Presupuesto de entrevista (light + small): descubrimiento hasta 2 rondas (mínimo 1), épicas hasta 3, unos 9 turnos en total.
+¿Confirmas, ajustas o prefieres dividir en dos planes?
+```
+
+You confirm. The skill goes on with the first scoping question:
+
+```
 P: ¿Usa la app un solo dispositivo, o varios mecánicos la usan a la vez?
    Recomendación: un solo dispositivo en la v1 — el wifi del taller es débil y
    varios usuarios agregan sincronización, que no es parte del objetivo.
-Fase: discovery. Profundidad: light. Resuelto: objetivo e impacto. Siguiente: conectividad.
+Fase: discovery (ronda 1 de 2). Profundidad: light. Tamaño: small. Resuelto: objetivo, impacto, tamaño. Siguiente: conectividad.
 ```
 
 You can speed up the next round:
@@ -344,7 +413,7 @@ You can speed up the next round:
 acepto todas las recomendaciones de esta ronda
 ```
 
-The skill logs the accepted answers as decisions. It writes the glossary and the ADR at once. Two rounds later, it proposes epics:
+The skill logs the accepted answers as decisions. It writes the glossary and the ADR at once. In the next round, discovery reaches its floor and the skill proposes epics:
 
 ```
 Épicas propuestas (cobertura: todo lo confirmado está mapeado):
@@ -357,14 +426,14 @@ Files produced:
 
 ```
 .grill/
-├── index.md                             1 row, status draft, impact mvp, depth light, handoff none
+├── index.md                             1 row, status draft, impact mvp, depth light, size small, handoff none
 └── plans/garage-inventory/
     ├── plan.md                          vision, flowchart, epics table, handoff block (in Spanish)
     ├── epics/epic-001-stock-view.md
     ├── epics/epic-002-low-stock-alerts.md
     ├── glossary.md                      work-order, part, minimum-stock
     ├── decisions/ADR-001-offline-first.md
-    └── state.md                         phase close-out, accepted-defaults, handoff none
+    └── state.md                         phase close-out, size small, budget, accepted-defaults, handoff none
 ```
 
 At the end, the skill offers: "Quieres pasar este plan a asdd-skill ahora?"
@@ -399,6 +468,15 @@ Next questions point at the gap:
 P: El PRD dice "acceso seguro" pero no define cómo se autentican los clientes. ¿Cómo lo resolvemos?
    Recomendación: SSO del cliente si ya lo tienen; si no, cuenta propia con MFA.
 ```
+
+The document already answers most sizing signals, so the sizing turn asks only what the PRD does not say:
+
+```
+P: El PRD lista 6 funciones, 2 tipos de usuario (cliente, soporte) y 1 integración (ERP). ¿Hay más integraciones o más de una plataforma (web, móvil)?
+   Recomendación: solo web — el PRD no menciona app móvil.
+```
+
+The skill scores the plan. The result is `medium`, score 5 of 12, with about 5 epics. The budget for `deep` and `medium` is up to 7 discovery rounds and up to 6 epics. You confirm.
 
 Result: a `deep` plan. Every epic gets a full pass. Epics list `risk:` open questions for security and data.
 
@@ -446,7 +524,38 @@ Details of the adapt case:
 - Existing behavior that must not break becomes an input for the `eval` line.
 - The skill never writes into `.alucidmem/` or `.sdd-skill/` during the interview.
 
-### (d) Resume
+### (d) A big idea: the skill proposes a split
+
+You type:
+
+```
+/agrill-skill new "una plataforma completa para mi cadena de 12 clínicas: citas, expediente clínico, facturación, inventario, nómina, app móvil para pacientes y portal médico"
+```
+
+After the first exchange (`prod`, so `deep`), the sizing turn counts the signals. The result is high on every signal: more than 9 capabilities, 4 kinds of users, 5 or more integrations, regulated health data, 3 platforms, and unknown parts. The score is 11 of 12, so the size is `xlarge`. The skill does not start the interview. It proposes a split:
+
+```
+Tamaño: xlarge (puntaje 11 de 12). Una sola entrevista tendría más de 12 épicas. Propongo 3 planes:
+  1 clinic-core      citas + expediente clínico      deep  large   primero; útil solo (la clínica ya opera con esto)
+  2 clinic-business  facturación + inventario + nómina  deep  large   necesita: plan 1 (pacientes y citas)
+  3 clinic-patient   app móvil + portal médico        deep  medium  necesita: plan 1
+Cobertura: todo lo que confirmaste cae en exactamente un plan.
+¿Apruebas, ajustamos las fronteras, o prefieres un solo plan xlarge (no lo recomiendo)?
+```
+
+You approve. The skill creates three plan folders with the same `group`. Plan 1 starts now with its own sizing confirmation. Plans 2 and 3 wait with the phase `queued`:
+
+```
+| slug | title | status | entry_type | impact | depth | size | group | handoff | created | last_updated |
+|------|-------|--------|------------|--------|-------|------|-------|---------|---------|--------------|
+| clinic-core | Citas y expediente | draft | phrase | prod | deep | large | clinics | none | 2026-12-11 | 2026-12-11 |
+| clinic-business | Facturación, inventario, nómina | draft | phrase | prod | deep | large | clinics | none | 2026-12-11 | 2026-12-11 |
+| clinic-patient | App móvil y portal médico | draft | phrase | prod | deep | medium | clinics | none | 2026-12-11 | 2026-12-11 |
+```
+
+When you finish plan 1, you run `/agrill-skill resume clinic-business`. The skill sizes that plan again. It asks only what changed since the split. Each plan hands off on its own to asdd-skill.
+
+### (e) Resume
 
 You list the plans:
 
@@ -455,9 +564,9 @@ You list the plans:
 ```
 
 ```
-| slug | title | status | entry_type | impact | depth | handoff | created | last_updated |
-|------|-------|--------|------------|--------|-------|---------|---------|--------------|
-| garage-inventory | Garage inventory app | draft | phrase | mvp | light | none | 2026-12-11 | 2026-12-11 |
+| slug | title | status | entry_type | impact | depth | size | group | handoff | created | last_updated |
+|------|-------|--------|------------|--------|-------|------|-------|---------|---------|--------------|
+| garage-inventory | Garage inventory app | draft | phrase | mvp | light | small | none | none | 2026-12-11 | 2026-12-11 |
 ```
 
 You continue:
@@ -470,11 +579,19 @@ The skill reads `state.md`. It does not read the old chat. A state file looks li
 
 ```
 plan: garage-inventory
-skill_version: 0.1.0
+skill_version: 0.2.0
 phase: epic-detail
 depth: light
 impact: mvp
 caution: normal
+size: small
+size_score: 2
+est_epics: 2-3
+budget: discovery=2 epics=3 turns=~9
+rounds-used: 2
+group: none
+order: none
+siblings: []
 handoff: none
 epic-in-progress: epic-002
 updated: 2026-12-11T20:10:00
@@ -487,7 +604,7 @@ accepted-defaults: [discovery round 2]
 
 The skill continues at the exact question. It also asks for anything flagged in `pending`.
 
-### (e) Update after asdd-skill progress
+### (f) Update after asdd-skill progress
 
 asdd-skill built epic 001. You run:
 
@@ -522,7 +639,7 @@ Then the skill updates `plan.md`, the epic files, and the glossary. Epic 001 had
 
 With `.sdd-skill/` or `.gamedev/`, the skill reads their state and spec files. It reads them only. It never writes there.
 
-### (f) Handoff to asdd-skill
+### (g) Handoff to asdd-skill
 
 You run:
 
@@ -577,10 +694,14 @@ title: Garage inventory app
 vision: single-device app so a mechanic tracks parts stock in the workshop
 impact: mvp
 depth: light
+size: small
+group: none
+order: none
+siblings: []
 epic_order: [garage-inventory-001-stock-view, garage-inventory-002-low-stock-alerts]
 prerequisites: [base-setup]
 epics: 2/2
-skill_version: 0.1.0
+skill_version: 0.2.0
 EOF
 
 alucidmem save --type glossary --topic term/work-order --owner agrill --scope project <<'EOF'
@@ -671,7 +792,7 @@ The full format and a full example are in `references/handoff.md`.
 
 What each part owns:
 
-- agrill-skill owns the question "what do we build, and in which slices?".
+- agrill-skill owns the question "how big is this, what do we build, and in which slices?".
 - asdd-skill owns the question "how do we build one slice, with which budget?".
 - alucidmem holds the memory between them.
 
@@ -694,6 +815,15 @@ No. Without it, the handoff writes `handoff.md`. You can replay that file later.
 
 **Why does the first question ask for the impact?**
 The impact sets the depth. A proof of concept does not need the same rigor as a production system.
+
+**Why does the skill ask about size before it asks about scope?**
+The interview length depends on the size of the idea. The skill counts first, so you see the budget before you start. If the idea is too big, it proposes two or more plans instead of one endless interview.
+
+**Is the budget a hard limit?**
+No. The caps are soft. At the cap, `light` and `standard` ask if you want to close or extend. `deep` continues. The skill never closes with a gap that the depth forbids. The minimum is also fixed: scope, audience, constraints, and success are always explicit.
+
+**Can I refuse a split?**
+Yes. The plan continues as one `xlarge` plan with at least `standard` depth. The skill logs the risk as a decision.
 
 **Can the depth go down?**
 Only if you confirm it. The skill never lowers the depth in silence.
@@ -723,7 +853,7 @@ You decide. Run `/agrill-skill close <plan-slug>`. A plan never closes by itself
 Yes. They are plain text. Keep the field names. The skill reads them on the next command.
 
 **What about plans from the older grill-skill?**
-They stay valid. Missing fields get defaults. Missing impact means `standard` depth. Missing `eval` becomes a question at the next resume.
+They stay valid. Missing fields get defaults. Missing impact means `standard` depth. Missing `eval` becomes a question at the next resume. Missing size runs the sizing step at the next resume.
 
 **Are secrets safe?**
 The skill never writes secrets to `.grill/` or to records. If you paste a secret, the skill leaves it out and tells you.
@@ -757,7 +887,8 @@ agrill-skill/
 ├── .gitignore
 └── references/
     ├── methodology.md                the 11 interview rules
-    ├── adaptive-depth.md             impact, depth, caps, shortcut
+    ├── adaptive-depth.md             impact, depth, shortcut, raise-only
+    ├── sizing.md                     plan size, interview budget, split
     ├── entry-points.md               phrase, document, codebase
     ├── epic-segmentation.md          how to split a plan into epics
     ├── handoff.md                    record format, fallback file, replay

@@ -1,7 +1,7 @@
 # Versioning
 
 ## Where the version lives
-- `SKILL.md` frontmatter: `skill_version: 0.1.0` (source of truth for the skill)
+- `SKILL.md` frontmatter: `skill_version: 0.2.0` (source of truth for the skill)
 - `.grill/index.md` header line: `version: <skill_version that last wrote the file>`
 - `state.md` per plan: `skill_version:` (same meaning, per plan)
 No `update-skill` command exists. Versioning is passive.
@@ -27,7 +27,8 @@ The header is rewritten to the current skill_version only when a command writes 
 | epic `size_hint`, `budget_hint`, `priority`, `touches` | blank | fill by inspection or ask when the epic is next touched, and always before `handoff` |
 | epic `handoff` | `pending` | none |
 | plan `handoff` | `none` | none |
-| index columns `impact`, `depth`, `handoff` | `unset`, `standard`, `none` | add columns on first write; keep existing rows |
+| plan `size`, `size_score`, `est_epics`, `budget`, `group`, `order`, `siblings` (before 0.2.0) | `unset`, blank, blank, depth-only caps (old behavior), `none`, `none`, `[]` | run SIZING at next `resume` before more Discovery; never re-run on a plan already past Segmentation unless the user asks |
+| index columns `impact`, `depth`, `size`, `group`, `handoff` | `unset`, `standard`, `unset`, `none`, `none` | add columns on first write; keep existing rows |
 | `linked_sdd` / `linked_gamedev` keys (grill-skill) | `linked_sdd_skill` / `linked_gamedev` | rename on first write of plan.md |
 ## Bumping rules (for maintainers)
 - patch: wording, bug fix in a prompt, no field change

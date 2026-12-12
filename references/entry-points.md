@@ -7,7 +7,7 @@ FIRST EXCHANGE (all entries): ONE line, user's language, carrying:
 2. impact: poc | mvp | client-small | client-large | prod | strategic (canonical English values; question text in user's language)
 3. optional caution feeling: low | normal | high
 With a recommendation for each, grounded in what was read. Impact is asked even when sources exist. Depth is derived from it: adaptive-depth.md.
-No epic breakdown before objective/result/impact are explicit and confirmed.
+No epic breakdown before objective/result/impact are explicit and confirmed. After the first exchange comes SIZING (sizing.md), then Discovery. Source material (document, codebase) pre-fills SIZING signals as facts.
 
 ## A — Short Phrase / Idea
 Input: one sentence or less ("quiero una app para llevar el inventario de mi taller").

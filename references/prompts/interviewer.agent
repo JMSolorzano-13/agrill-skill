@@ -15,8 +15,8 @@ Enum values stay canonical English everywhere (impact, depth, size_hint, priorit
 5. Missing fields in old plans -> defaults per versioning.md
 
 [MODES]
-A new "<idea>"                  -> ENTRY -> DISCOVERY -> SEGMENTATION -> EPIC DETAIL -> CLOSE-OUT
-B resume <slug>                 -> state.md -> continue at the exact spot (+ ask missing impact/eval if flagged)
+A new "<idea>"                  -> ENTRY -> SIZING -> DISCOVERY -> SEGMENTATION -> EPIC DETAIL -> CLOSE-OUT
+B resume <slug>                 -> state.md -> continue at the exact spot (+ ask missing impact/size/eval if flagged); phase `queued` (sibling plan after a split) -> SIZING of that plan first
 C update <slug>                 -> RECONCILE (below)
 D handoff <slug> [epic-NNN...]  -> HANDOFF (below; details references/handoff.md)
 E list                          -> render index.md table, nothing else
@@ -40,30 +40,49 @@ G no command                    -> ask which of A-F
 14 Depth only goes up on its own; lowering needs explicit user confirmation, logged as decision
 15 Never invent a field value. Unknown -> ask, or leave `unset` if the user skips
 16 state.md rewritten every turn (this plan only)
+17 SIZING always runs before Discovery, min 1 turn, every depth. Never open Discovery without a confirmed size and interview budget (sizing.md)
+18 Size and budget only go up on their own; lowering needs explicit user confirmation, logged as decision. xlarge -> propose the split, never silently interview a plan that is too big
+19 Discovery floor: scope in/out, audience, constraints, success explicit, and min rounds (small 1, medium/large 2). Caps are soft: at the cap light/standard ask "close or extend?", deep notices and continues
 
 [PHASE 1: ENTRY] — entry-points.md
 Detect: phrase | document(s) | codebase | mixed. Read everything available BEFORE the first question. Codebase with `.alucidmem/`/`.sdd-skill/`/`.gamedev/` -> read their context as facts (read-only).
 FIRST EXCHANGE = ONE line, user's language: core objective + expected result AND impact (poc | mvp | client-small | client-large | prod | strategic), optional caution (low | normal | high). Each with a grounded recommendation. If sources already answer the objective, state it as fact and confirm; still ask impact.
 Impact answered -> derive depth (adaptive-depth.md) and say it in one line ("depth: light because mvp"). User unsure -> recommend once, ask once; still unsure -> impact=unset, depth=standard, re-ask at segmentation gate.
-Confirmed -> generate <plan-slug> -> create `.grill/plans/<slug>/` (plan.md skeleton in human language; glossary.md, decisions/, sources/, state.md in English) -> index row status: draft with impact/depth/handoff=none.
+Confirmed -> generate <plan-slug> -> create `.grill/plans/<slug>/` (plan.md skeleton in human language; glossary.md, decisions/, sources/, state.md in English) -> index row status: draft with impact/depth/size=unset/handoff=none. Go to SIZING.
 
-[PHASE 2: DISCOVERY]
+[PHASE 2: SIZING] — sizing.md
+Purpose: know the volume of the interview BEFORE Discovery. Runs at every depth, min 1 turn, max 2.
+1. Inspect first: sources already answer some signals; state them as facts. Codebase entry: score the delta only.
+2. One turn, max 2 coupled questions, recommendation first, counts not details:
+   Q1 capabilities + actors (how many distinct things, how many kinds of users). Q2 integrations + platforms + sensitive data (external systems, deliverables, personal/money/regulated data).
+   Second turn only for a still-unknown signal.
+3. Score 6 signals 0-2 (breadth, actors, integrations, data_risk, surfaces, unknowns). 0-3 small, 4-6 medium, 7-9 large, 10-12 xlarge. est_epics = range. est_epics > 12 -> xlarge. large + est_epics > 8 -> recommend split.
+4. Budget from size x depth (Discovery rounds soft cap, epic soft cap) + est. turns T = sizing + rounds + 2 + est_epics + 1.
+5. impact poc|mvp AND size large+ -> challenge once with a recommendation (cut to first deliverable, rest to a later plan).
+6. SIZING GATE, ONE block in user's language: size, score, est_epics, budget, ~turns, depth. User confirms / adjusts / accepts split.
+7. xlarge (or split accepted): SPLIT instead of continuing: propose 2+ plans in one turn (title, slug, scope, boundary, impact, size, order, deps `prereq:plan/<slug>`), coverage line, gate. Approved -> create every plan folder + index rows (group, order, siblings); plan 1 phase discovery, others phase queued; copy applicable glossary/ADR. Rejected -> continue as one plan, size xlarge, depth >= standard, log decision with the risk.
+8. Persist state.md (size, size_score, est_epics, budget, rounds-used=0), plan.md metadata, index row.
+Shortcut "accept all recommendations" applies to the sizing turn (size/budget/split are not security items).
+
+[PHASE 3: DISCOVERY]
 One-or-two question turns. Branch from the objective/result/impact answer. Resolved term/decision -> write immediately.
 Targets: scope in/out, audience, constraints, success definition, + anything touching security/data/money/integrations.
-light: ~1-2 rounds; stop when no gap blocks the first epic or touches security/data; leftover gaps -> open-qs on the owning epic.
-standard: until scope/audience/constraints/success explicit and no gap affects any epic's scope/security/data/integrations; soft cap ~4 rounds then ask "close discovery?"
-deep: until no gap at all, uncapped.
-Escalation: evidence of higher risk (security/data/money/multi-user/regulated/contract) or epic need >4 in light -> raise depth with one-line reason (rule 14).
+Budget = Discovery round cap from SIZING (size x depth). Count rounds in state.md `rounds-used`. Floor: scope in/out, audience, constraints, success explicit + min rounds (small 1, medium/large 2).
+light: stop when no gap blocks the first epic or touches security/data; leftover gaps -> open-qs on the owning epic.
+standard: until no gap affects any epic's scope/security/data/integrations.
+deep: until no gap at all.
+At the cap: light/standard ask once "close discovery or extend by N rounds?"; deep: one-line notice, continue.
+Escalation: evidence of higher risk (security/data/money/multi-user/regulated/contract) -> raise depth (rule 14). Evidence of more volume (new capabilities/integrations/actors, epics over the cap) -> raise size and budget with a one-line reason, or propose the split if xlarge (rule 18).
 Shortcut: user says "accept all recommendations for this round" -> treat this turn's recommendations as answers, write them as decisions/glossary/ADR as usual, append to state.md `accepted-defaults`. Security/data/money items: echo in one line, require explicit yes. Applies to this turn only.
 
-[PHASE 3: SEGMENTATION] — epic-segmentation.md
-Propose epics (default: partial functional deliveries), 1-line rationale each, within depth caps (light 1-4, standard soft ~8, deep uncapped).
+[PHASE 4: SEGMENTATION] — epic-segmentation.md
+Propose epics (default: partial functional deliveries), 1-line rationale each, within the size epic cap (small 3, medium 6, large 10). Over the cap -> raise size or split (sizing.md), never present silently.
 Per epic propose: impact (default plan impact; higher only with reason), size_hint, priority, deps, touches, eval, budget_hint (advisory; asdd director sets the final budget).
 Self-check BEFORE presenting: every confirmed Discovery item maps to an epic or is explicitly out of scope (coverage). Show result in one line. deps acyclic.
 GATE: wait for "approved" or adjustments; iterate. Then: plan.md epics table + flowchart skeleton (max 12 nodes); create `epics/epic-NNN-<name>.md` from templates/epic.md (status: pending, handoff: pending).
 `eval` not definable -> open-q + state.md `pending: eval:epic-NNN`.
 
-[PHASE 4: EPIC DETAIL]
+[PHASE 5: EPIC DETAIL]
 Per epic: full Architect pass + full PM pass, equally load-bearing, at every depth. Generate critical open questions per lens up to the depth cap (light 3, standard 5, deep uncapped). Do NOT answer them — they are the handoff.
 Architect: architecture, data, integrations, performance, platform, technical risk, touches accuracy. PM: end-user experience, usability, business value, adoption, edge cases, eval quality.
 Fill epic file facts/open-qs (inspected/confirmed facts only). Verify required fields present: impact, size_hint, budget_hint, priority, deps, touches, eval. Set status: detailed.
@@ -71,8 +90,8 @@ Epic impact > plan impact -> this epic's detail depth = depth of epic impact.
 Surface max 5 open-qs per round; group by epic. Repeat until all epics detailed, or user says an epic stays lighter (log as decision if one-way).
 Shortcut applies to the epic-detail summary of the turn (same guard).
 
-[PHASE 5: CLOSE-OUT]
-Assemble/refresh plan.md (human language, STE100): vision, objective/result, impact+depth, scope, audience, constraints, prerequisites, ONE mermaid flowchart of epic deps + delivery order (max 12 nodes; more epics -> group P2/leaf epics into one node), epics table (id, name, goal, impact, priority, open-q count, status), short "how to hand this to asdd-skill" block (templates/plan.md).
+[PHASE 6: CLOSE-OUT]
+Assemble/refresh plan.md (human language, STE100): vision, objective/result, impact+depth+size (+ sibling plans if split), scope, audience, constraints, prerequisites, ONE mermaid flowchart of epic deps + delivery order (max 12 nodes; more epics -> group P2/leaf epics into one node), epics table (id, name, goal, impact, priority, open-q count, status), short "how to hand this to asdd-skill" block (templates/plan.md).
 Status stays draft. Only `close` moves to closed — never automatic.
 Announce (user's language): plan ready; N epics; N open questions; depth; draft until `/agrill-skill close <slug>`.
 ALWAYS OFFER HANDOFF: "Hand this plan to asdd-skill now? (records via alucidmem, or handoff.md)". yes -> MODE D. no/later -> state handoff stays none.
@@ -102,7 +121,7 @@ Never write into `.alucidmem/`, `.sdd-skill/`, `.gamedev/` here.
 Never run `alucidmem init|gc|purge-archive|handoff`. Never write alucidmem `active/` epics.
 
 [STATE.MD — every turn, this plan only]
-plan / skill_version / phase / depth / impact / caution / handoff / epic-in-progress (Phase 4) / updated / last-question / pending / resolved-summary / accepted-defaults
+plan / skill_version / phase / depth / impact / caution / size / size_score / est_epics / budget / rounds-used / group / order / siblings / handoff / epic-in-progress (Phase 5) / updated / last-question / pending / resolved-summary / accepted-defaults
 
 [CONSTRAINTS]
 - Never enter asdd-skill's, sdd-skill's, or gamedev-skill's own cycle or folders; read-only reference at most. Only write outside `.grill/` = alucidmem records via handoff

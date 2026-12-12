@@ -8,6 +8,10 @@ status: draft
 entry_type: <phrase|document|codebase|mixed>
 impact: <poc|mvp|client-small|client-large|prod|strategic>
 depth: <light|standard|deep>
+size: <small|medium|large|xlarge|unset>
+group: <group-slug|none>
+order: <N|none>
+siblings: <[plan-slug, ...]|[]>
 handoff: <none|partial|full>
 linked_alucidmem: <".alucidmem/" or "none">
 linked_sdd_skill: <".sdd-skill/" or "none">
@@ -26,9 +30,11 @@ last_updated: <YYYY-MM-DD>
 
 <Confirmed in the first exchange.>
 
-## Impact and depth
+## Impact, depth, and size
 
-Impact: <value>. Depth: <value>. <1 sentence: what this means for the interview and the delivery.>
+Impact: <value>. Depth: <value>. Size: <value>. <1 sentence: what this means for the interview and the delivery.>
+
+<Only when the idea was split: list the sibling plans, their order, and the boundary between them.>
 
 ## Scope
 

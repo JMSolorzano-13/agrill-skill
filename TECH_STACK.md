@@ -32,4 +32,4 @@ alucidmem epics | search <words> [--type T]              # update scenario
 ```
 
 ## Versioning
-- `skill_version` in SKILL.md frontmatter (0.1.0); `version:` in `.grill/index.md`. Rules: references/versioning.md
+- `skill_version` in SKILL.md frontmatter (0.2.0); `version:` in `.grill/index.md`. Rules: references/versioning.md

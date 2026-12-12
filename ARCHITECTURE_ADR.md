@@ -24,3 +24,10 @@ Status: accepted (2026-12-11)
 Decision: agrill works without asdd-skill and without alucidmem. asdd works without agrill. Coupling only by structured handoff. alucidmem is the only memory layer; no other code-graph integration. Legacy `.sdd-skill/` and `.gamedev/` are read-only reference.
 Why: preserves grill-skill's zero-dependency property; keeps failure modes local.
 Alternatives: hard dependency on alucidmem for update/handoff (rejected).
+
+## ADR-005 — Plan sizing before Discovery; split oversized ideas
+Status: accepted (2026-12-11)
+Decision: a SIZING phase runs after the first exchange at every depth. Six 0-2 signals give size small|medium|large|xlarge. Size x depth sets soft caps for Discovery rounds and epics; a floor (explicit scope, audience, constraints, success; min rounds) never drops. xlarge ideas are split into 2+ plans (group, order, siblings); the user may refuse, at least standard depth then applies. Size only rises unless the user confirms lowering.
+Why: depth alone capped volume by impact, so a large mvp was cut short and a small prod over-interviewed. Counting first shows the cost before the interview and prevents one endless plan. Mirrors asdd sizing (budget before work).
+Alternatives: depth-only caps (0.1.0 behavior); size as user flag (users misjudge, counts are answerable); hard caps (rejected: would force closing with a gap).
+Risk: score gaming or wrong early counts. Mitigation: size raises mid-interview on new evidence; gate shows the budget for confirmation.

@@ -1,7 +1,7 @@
 # Interview Methodology — The "Grilling" Rules
 
 Governs every question in Discovery, Epic Detail, and the `update` mini-interview.
-Depth (light|standard|deep) changes caps and the meaning of "no gap" — never the rules themselves. See adaptive-depth.md.
+Depth (light|standard|deep) changes the meaning of "no gap" and the open-q caps; plan size (small|medium|large|xlarge) changes the volume (Discovery rounds, epic cap). Neither changes the rules. See adaptive-depth.md, sizing.md.
 
 ## 1. One or Two Questions at a Time
 Default: one. Group max 2 when tightly coupled (answer to one shapes the other). Never >2.
@@ -25,8 +25,11 @@ Impact is never inferred silently: always asked in the first exchange (with a re
 User shortcut "accept all recommendations for this round" is an explicit confirmation: valid, logged as decisions (state.md `accepted-defaults` + glossary/ADR as usual).
 Guard: items touching security/data/money inside an accepted round are echoed back in one line for explicit yes.
 
+## 4b. Size Before Scope
+After the first exchange and before any scoping question, run SIZING (min 1 turn): count capabilities, actors, integrations, data risk, surfaces, unknowns; derive size and the interview budget; show it; propose splitting an xlarge idea into 2+ plans. See sizing.md. Budget caps are soft: persistence (rule 5) is never traded for speed.
+
 ## 5. Persistence Over Neatness
-Never close a phase leaving a gap, however many rounds. "No gap" is defined per depth:
+Never close a phase leaving a gap that the depth forbids, however many rounds; the size budget is a soft cap (extend, never close a forbidden gap). "No gap" is defined per depth:
 - light: no gap that blocks the first epic or touches security/data
 - standard: no gap that affects any epic's scope, security, data, or integrations
 - deep: no gap at all
