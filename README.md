@@ -1,5 +1,7 @@
 # agrill-skill — Adaptive Grill Me
 
+> Status: beta (v0.2.0-beta.1). The handoff and the sizing rules are tested by script. A full live interview with the sizing turn and a plan split is not yet validated. Report problems as issues.
+
 agrill-skill turns an idea into a master plan. It asks you questions until the plan has no gaps that matter. The depth of the interview depends on how much the work is worth. The length depends on the size of the idea: a big idea is split into several plans.
 
 It works as a Principal Solutions Architect and a Senior Product Manager at the same time. It writes no code. It writes no deep specs. It works alone, or it hands its result to [asdd-skill](https://github.com/JMSolorzano-13/asdd-skill) through [alucidmem](https://github.com/JMSolorzano-13/alucidmem).
